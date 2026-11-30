@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORACLE.EXE | the prophecy begins</title>
+<!-- Ah. A seeker of source code. Bold. The answer is not here, but your instincts are... disturbingly good. -->
+
+<style>
+  :root { --bg:#060912; --fg:#eef6ff; --dim:#6b86ad; --warn:#9fd0ff; }
+  body { text-shadow: 0 0 6px rgba(130,190,255,.85), 0 0 18px rgba(70,140,255,.55); }
+  .bar, .box, .riddle, #reveal, input, button, a.btn { box-shadow: 0 0 10px rgba(90,160,255,.35); }
+  button:hover, a.btn:hover { text-shadow: none; box-shadow: 0 0 18px rgba(120,185,255,.8); }
+  .cursor { box-shadow: 0 0 8px rgba(130,190,255,.9); }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); }
+  body {
+    color:var(--fg);
+    font-family: "Courier New", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 17px; line-height: 1.6;
+    display:flex; justify-content:center; padding: 24px 16px;
+  }
+  body::after { 
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.18) 3px);
+  }
+  main { width:100%; max-width:680px; }
+  .bar { color:var(--dim); border-bottom:1px solid var(--dim); padding-bottom:8px; margin-bottom:18px; font-size:14px; }
+  .line { white-space: pre-wrap; min-height:1.6em; }
+  .dim { color:var(--dim); }
+  .warn { color:var(--warn); }
+  .riddle { margin: 14px 0; padding: 12px 16px; border-left:3px solid var(--fg); background:rgba(130,190,255,.08); }
+  .cursor { display:inline-block; width:10px; height:1.1em; background:var(--fg); vertical-align:text-bottom; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  button {
+    background:transparent; color:var(--fg); border:1px solid var(--fg);
+    font:inherit; padding:6px 14px; cursor:pointer; margin-top:12px;
+  }
+  button:hover { background:var(--fg); color:var(--bg); }
+  #hint { display:none; margin-top:12px; }
+  #riddle-block, #footer { visibility:hidden; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">ORACLE.EXE  v∞.0  [session: UNKNOWN]</div>
+  <div id="boot"></div>
+
+  <div id="riddle-block">
+    <div class="riddle" id="riddle"></div>
+    <div class="line dim">The answer is a number. This much is certain.</div>
+    <div class="line dim">Where you go next is a path, not a password. Choose wisely. We are watching.</div>
+  </div>
+
+  <div id="footer">
+    <button id="hintbtn" type="button">[ beg for a hint ]</button>
+    <div id="hint" class="line warn"></div>
+    <div class="line" style="margin-top:18px">&gt; <span class="cursor"></span></div>
+  </div>
+
+  <noscript><div class="line warn">The ancient enchantments (JavaScript) are disabled, so there will be no theatrics, but the riddle endures:<br><br>
+  Hark, traveler. I am what the elders call "elite" once you trade my letters for digits. Four numbers. No letters. None. Do not ask. I was the mark of honor for those who made machines do more than they were told.<br><br>
+  Name the number. Doom awaits the unworthy.</div></noscript>
+</main>
+
+<script>
+  
+  const FRIEND = "Milan";   
+  const RIDDLE = [
+    "Hark, traveler. I am what the elders call \"elite\"",
+    "once you trade my letters for digits.",
+    "Four numbers. No letters. None.",
+    "I was the mark of honor for those",
+    "who made machines do more than they were told.",
+    "",
+    "Name the number. Doom awaits the unworthy."
+  ];
+  const HINT = "Speak the word \"elite\" into the void, then ask what each letter secretly wishes to become on a keyboard.";
+  // --------------------------------------------------------------------
+
+  const boot = document.getElementById("boot");
+  const bootLines = [
+    "> awakening the ancient machine...",
+    "> the signal has found you. it was always going to.",
+    "> greetings, " + FRIEND + ". we have been expecting you.",
+    "> you have been chosen. do not ask by whom. your sacred task: find the next door.",
+    ""
+  ];
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function typeInto(el, text, speed = 28) {
+    for (const ch of text) { el.textContent += ch; await sleep(speed); }
+  }
+
+  async function run() {
+    for (const text of bootLines) {
+      const div = document.createElement("div");
+      div.className = "line";
+      boot.appendChild(div);
+      await typeInto(div, text);
+      await sleep(250);
+    }
+    document.getElementById("riddle-block").style.visibility = "visible";
+    const riddle = document.getElementById("riddle");
+    for (const text of RIDDLE) {
+      const div = document.createElement("div");
+      div.className = "line";
+      riddle.appendChild(div);
+      await typeInto(div, text, 22);
+      await sleep(200);
+    }
+    document.getElementById("footer").style.visibility = "visible";
+  }
+
+  document.getElementById("hintbtn").addEventListener("click", () => {
+    const h = document.getElementById("hint");
+    h.style.display = "block";
+    h.textContent = "> A WHISPER FROM THE VOID: " + HINT;
+  });
+
+  run();
+</script>
+</body>
+</html>

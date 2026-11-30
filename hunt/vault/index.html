@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>THE VAULT | do not open (open it)</title>
+<!-- The last door. The link is encrypted with the codeword, so there's nothing to read here. -->
+<style>
+  :root { --bg:#060912; --fg:#eef6ff; --dim:#6b86ad; --warn:#9fd0ff; --bad:#ff5f56; }
+  body { text-shadow: 0 0 6px rgba(130,190,255,.85), 0 0 18px rgba(70,140,255,.55); }
+  .bar, .box, .riddle, #reveal, input, button, a.btn { box-shadow: 0 0 10px rgba(90,160,255,.35); }
+  button:hover, a.btn:hover { text-shadow: none; box-shadow: 0 0 18px rgba(120,185,255,.8); }
+  .cursor { box-shadow: 0 0 8px rgba(130,190,255,.9); }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; background:var(--bg); }
+  body {
+    color:var(--fg);
+    font-family: "Courier New", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 17px; line-height: 1.6;
+    display:flex; justify-content:center; padding: 24px 16px;
+  }
+  body::after {
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.18) 3px);
+  }
+  main { width:100%; max-width:680px; }
+  .bar { color:var(--dim); border-bottom:1px solid var(--dim); padding-bottom:8px; margin-bottom:18px; font-size:14px; }
+  .line { white-space: pre-wrap; min-height:1.6em; }
+  .dim { color:var(--dim); }
+  .warn { color:var(--warn); }
+  .bad { color:var(--bad); }
+  .ok { color:var(--fg); font-weight:bold; }
+  form { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center; }
+  label { color:var(--dim); }
+  input[type=password] {
+    flex:1 1 200px; min-width:0; background:transparent; color:var(--fg);
+    border:1px solid var(--fg); font:inherit; padding:6px 10px; outline:none;
+  }
+  input:focus { box-shadow:0 0 0 2px rgba(120,180,255,.5); }
+  button, a.btn {
+    display:inline-block; background:transparent; color:var(--fg); border:1px solid var(--fg);
+    font:inherit; padding:6px 14px; cursor:pointer; margin-top:12px; text-decoration:none;
+  }
+  form button { margin-top:0; }
+  button:hover, a.btn:hover { background:var(--fg); color:var(--bg); }
+  #hint { display:none; margin-top:12px; }
+  #reveal { display:none; margin-top:22px; padding:12px 16px; border-left:3px solid var(--fg); background:rgba(130,190,255,.08); }
+  #rest { visibility:hidden; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .shake { animation: shake .3s; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">ORACLE.EXE  v∞.0  [session: UNKNOWN]  [THE VAULT]</div>
+  <div id="boot"></div>
+
+  <div id="rest">
+    <div class="line warn">STATUS: SEALED. BY ANCIENT DECREE.</div>
+    <div class="line">One word opens this. Just one. Do not test us.</div>
+    <div class="line dim">You were handed it on your journey. You did not think it was random, did you?</div>
+
+    <form id="form" autocomplete="off">
+      <label for="pw">&gt; utter the codeword:</label>
+      <input id="pw" type="password" spellcheck="false" autocapitalize="off" autocorrect="off" autofocus>
+      <button type="submit">[ break the seal ]</button>
+    </form>
+
+    <div id="msg" class="line" style="margin-top:12px"></div>
+
+    <button id="hintbtn" type="button">[ beg for a hint ]</button>
+    <div id="hint" class="line warn"></div>
+
+    <div id="reveal"></div>
+  </div>
+
+  <noscript><div class="line warn">The ancient enchantments (JavaScript) are required to check the codeword.</div></noscript>
+</main>
+
+<script>
+  
+  const SALT = "nNJRM1LzBpI3OdBl4c7iww==";
+  const IV   = "yEv+SworHDyAzfj8";
+  const CT   = "htePPGH8R5wrAkr9W0g6QSjvzJlDFAT2lrcr0iyGRbKEMj86t60kpF+NYQvkny6dxdg=";
+  const ITER = 200000;
+  
+  const HINT = "The word was waiting in a post, in the dark corners of the internet. Type it exactly, no spaces.";
+  const LINES = [
+    "The seal shatters. Thunder, somewhere. A single tasteful candle flickers.",
+    "The trail ends here. You have braved many hurdles, and have become a warrior much greater than Reiner or Beethoven.",
+    "Everything you followed was built for you.",
+    "",
+    "Go on. Claim what is yours."
+  ];
+  
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  async function typeInto(el, text, speed = 26) {
+    for (const ch of text) { el.textContent += ch; await sleep(speed); }
+  }
+
+  async function tryUnlock(password) {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(SALT), iterations: ITER, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+    );
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(IV) }, key, b64(CT));
+    return new TextDecoder().decode(plain);
+  }
+
+  async function boot() {
+    const el = document.getElementById("boot");
+    for (const t of ["> the signal returns. it is louder now.", "> the vault awaits. it has been awaiting. for a very long time.", ""]) {
+      const d = document.createElement("div");
+      d.className = "line";
+      el.appendChild(d);
+      await typeInto(d, t);
+      await sleep(200);
+    }
+    document.getElementById("rest").style.visibility = "visible";
+    document.getElementById("pw").focus();
+  }
+
+  let attempts = 0;
+  document.getElementById("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = document.getElementById("msg");
+    const input = document.getElementById("pw");
+    const value = input.value.trim().toLowerCase();
+    if (!value) return;
+
+    if (!(window.crypto && crypto.subtle)) {
+      msg.className = "line warn";
+      msg.textContent = "> This browser cannot channel the old magic here. Open the page over https and try again.";
+      return;
+    }
+
+    msg.className = "line dim";
+    msg.textContent = "> consulting the elders...";
+    let url;
+    try {
+      url = await tryUnlock(value);
+    } catch (err) {
+      attempts++;
+      msg.className = "line bad";
+      msg.textContent = "> ACCESS DENIED. the vault is unimpressed. (attempt " + attempts + ")";
+      input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+      input.select();
+      return;
+    }
+
+    msg.className = "line ok";
+    msg.textContent = "> THE VAULT IS OPEN. THE PROPHECY IS COMPLETE.";
+    document.getElementById("form").style.display = "none";
+    document.getElementById("hintbtn").style.display = "none";
+    document.getElementById("hint").style.display = "none";
+
+    const box = document.getElementById("reveal");
+    box.style.display = "block";
+    for (const t of LINES) {
+      const d = document.createElement("div");
+      d.className = "line";
+      box.appendChild(d);
+      await typeInto(d, t, 24);
+      await sleep(350);
+    }
+    if (/^https?:\/\//i.test(url)) {
+      const a = document.createElement("a");
+      a.className = "btn";
+      a.href = url;
+      a.rel = "noopener";
+      a.textContent = "[ claim your destiny ]";
+      box.appendChild(a);
+    }
+  });
+
+  document.getElementById("hintbtn").addEventListener("click", () => {
+    const h = document.getElementById("hint");
+    h.style.display = "block";
+    h.textContent = "> A WHISPER FROM THE VOID: " + HINT;
+  });
+
+  boot();
+</script>
+</body>
+</html>
